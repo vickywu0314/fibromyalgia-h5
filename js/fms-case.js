@@ -373,7 +373,9 @@
     c.patientId = p.patientId != null ? p.patientId : (p.id != null ? p.id : null);
     c.jbxx.name = info.name || p.name || '';
     c.jbxx.idCard = info.idCard || p.cardno || p.cardNo || p.idCard || '';
-    c.jbxx.populationType = info.populationType || p.populationType || ''; // 人群分类：FM患者 / RA中枢敏化高危患者 / RA中枢敏化确诊患者
+    // 人群分类：FM患者 / RA中枢敏化高危患者 / RA中枢敏化确诊患者 —— 页面暂时屏蔽；没有值时不写该字段，避免给后端多传空字段
+    var popType = info.populationType || p.populationType || '';
+    if (popType) c.jbxx.populationType = popType;
     c.researchNo = p.researchNo || ''; // 研究编号：后端生成（如 CS2026101301），新患者保存后由接口返回
     // 性别：优先用已有患者资料，统一成「男/女」；没有时按 18 位身份证第 17 位推出（奇男偶女）
     var g = String(p.gender != null ? p.gender : (p.sex != null ? p.sex : ''));

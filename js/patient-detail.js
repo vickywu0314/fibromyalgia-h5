@@ -113,7 +113,7 @@ window.fmsLoadPrevious = () => {
 const modules = [...document.querySelectorAll('.module[data-part]')];
 let done = 0;
 // 预填字段（新增患者 / 随诊时自动带入）不算医生已经开始填写
-const PREFILLED = { jbxx: ['visitDate', 'name', 'idCard', 'gender'] };
+const PREFILLED = { jbxx: ['visitDate', 'name', 'idCard', 'gender', 'populationType'] };
 function startedPart(part) {
   const v = draft[part];
   if (!v || typeof v !== 'object') return false;

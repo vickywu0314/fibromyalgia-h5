@@ -3,6 +3,10 @@ const nameInput = document.getElementById("name");
 const idInput = document.getElementById("idno");
 const nameErr = document.getElementById("nameErr");
 const idErr = document.getElementById("idErr");
+const popErr = document.getElementById("popErr");
+// 人群分类（单选必填）：存病例 jbxx.populationType
+const popValue = () => document.querySelector('[name="populationType"]:checked')?.value || "";
+document.querySelectorAll('[name="populationType"]').forEach(r => r.addEventListener("change", () => { popErr.style.display = "none"; }));
 
 
 
@@ -49,7 +53,10 @@ createBtn.addEventListener("click", async function () {
   idInput.classList.toggle("error", !idOK);
   idErr.style.display = idOK ? "none" : "block";
 
-  if (!nameOK || !idOK) return;
+  const populationType = popValue();
+  popErr.style.display = populationType ? "none" : "block";
+
+  if (!nameOK || !idOK || !populationType) return;
 
   createBtn.disabled = true;
   createBtn.textContent = '正在查询患者…';
@@ -73,7 +80,7 @@ createBtn.addEventListener("click", async function () {
     }));
     // 开始新的病例草稿，姓名 / 身份证号带入基本信息页，无需再次输入
     sessionStorage.removeItem('fms_case_from');
-    FmsCase.startNew({ name: patientName, idCard: patientId.toUpperCase(), patient: existed ? result.data : {} });
+    FmsCase.startNew({ name: patientName, idCard: patientId.toUpperCase(), populationType, patient: existed ? result.data : {} });
     window.location.href = './fibromyalgia-basic-info/basic-info.html';
   } catch (error) {
     window.alert(error.name === 'AbortError' ? '查询超时，请稍后重试' : error.message);

@@ -13,7 +13,7 @@
     { code: 'neifenmi', label: '内分泌和代谢性疾病', diseases: ['高脂血症', '2型糖尿病', '甲状腺疾病（桥本甲状腺炎/甲减/甲亢/甲状腺结节）', '维生素D缺乏', '甲状旁腺功能亢进', '其他'] },
     { code: 'jingshen', label: '精神疾病', diseases: ['创伤后应激障碍', '抑郁症', '焦虑症', '人格障碍', '其他'] },
     { code: 'miniao', label: '泌尿与生殖系统', diseases: ['盆腔炎', '尿道炎', '间质性膀胱炎', '慢性前列腺炎', '其他'] },
-    { code: 'shenjing', label: '神经系统疾病', diseases: ['多发性硬化', '不宁腿综合征', '偏头痛', '脊髓灰质炎', '帕金森', '其他'] },
+    { code: 'shenjing', label: '神经系统疾病', diseases: ['多发性硬化', '不宁腿综合征', '偏头痛', '脊髓灰质炎', '帕金森病', '其他'] },
     { code: 'zhongliu', label: '肿瘤', manual: '肿瘤名称/部位', tumor: true },
     { code: 'qita', label: '其他', manual: '疾病名称' }
   ];

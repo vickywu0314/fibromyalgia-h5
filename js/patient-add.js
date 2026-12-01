@@ -3,8 +3,9 @@ const nameInput = document.getElementById("name");
 const idInput = document.getElementById("idno");
 const nameErr = document.getElementById("nameErr");
 const idErr = document.getElementById("idErr");
+// 人群分类（单选必填）：存病例 jbxx.populationType —— 暂不做，先屏蔽（HTML 已注释），恢复时改为 true
+const POP_ENABLED = false;
 const popErr = document.getElementById("popErr");
-// 人群分类（单选必填）：存病例 jbxx.populationType
 const popValue = () => document.querySelector('[name="populationType"]:checked')?.value || "";
 document.querySelectorAll('[name="populationType"]').forEach(r => r.addEventListener("change", () => { popErr.style.display = "none"; }));
 
@@ -54,9 +55,9 @@ createBtn.addEventListener("click", async function () {
   idErr.style.display = idOK ? "none" : "block";
 
   const populationType = popValue();
-  popErr.style.display = populationType ? "none" : "block";
+  if (POP_ENABLED) popErr.style.display = populationType ? "none" : "block";
 
-  if (!nameOK || !idOK || !populationType) return;
+  if (!nameOK || !idOK || (POP_ENABLED && !populationType)) return;
 
   createBtn.disabled = true;
   createBtn.textContent = '正在查询患者…';

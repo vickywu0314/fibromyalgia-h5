@@ -5,7 +5,9 @@
 <section class="card form-card">
  <div class="field"><div class="label">患者姓名 <span class="req">*</span></div><input class="input" id="name" placeholder="请输入患者姓名" autocomplete="name"><div class="error-text" id="nameErr">请输入患者姓名</div></div>
  <div class="field"><div class="label">身份证号 <span class="req">*</span></div><input class="input" id="idno" placeholder="请输入18位身份证号码" maxlength="18" inputmode="text"><div class="hint">18 位身份证号：前 17 位为数字，最后 1 位为数字或 X。</div><div class="error-text" id="idErr">身份证号码格式不正确</div></div>
+ <!-- 人群分类：暂不做，先屏蔽（保留代码，恢复时去掉注释并把 js/patient-add.js 的 POP_ENABLED 改为 true）
  <div class="field"><div class="label">人群分类 <span class="req">*</span></div><div class="pop-choices" role="radiogroup" aria-label="人群分类"><label><input type="radio" name="populationType" value="FM患者"><span>FM患者</span></label><label><input type="radio" name="populationType" value="RA中枢敏化高危患者"><span>RA中枢敏化高危患者</span></label><label><input type="radio" name="populationType" value="RA中枢敏化确诊患者"><span>RA中枢敏化确诊患者</span></label></div><div class="error-text" id="popErr">请选择人群分类</div></div>
+ -->
 </section>
 
 </main>

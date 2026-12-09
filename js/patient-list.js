@@ -5,6 +5,15 @@ const searchInput = document.getElementById('search');
 const presetKeyword = new URLSearchParams(location.search).get('keyword');
 if (presetKeyword) searchInput.value = presetKeyword;
 let requestId = 0;
+// 首页欢迎提示：从外链进入、列表有数据时弹出，停留 3 秒自动关闭；同一会话只弹一次（从子页面返回、搜索不再弹）
+const WELCOME_KEY = 'fms_welcome_shown';
+function showWelcome() {
+  try { if (sessionStorage.getItem(WELCOME_KEY)) return; sessionStorage.setItem(WELCOME_KEY, '1'); } catch (e) {}
+  const tip = document.getElementById('welcomeTip');
+  if (!tip) return;
+  tip.classList.add('show');
+  setTimeout(() => tip.classList.remove('show'), 3000);
+}
 document.getElementById('addPatient').onclick = () => { location.href = './patient-add.html'; };
 function showState(message) {
   list.replaceChildren();
@@ -44,9 +53,10 @@ async function loadPatients() {
     if (current !== requestId) return;
     const data = result.data;
     const rows = result.success === false ? [] : [data, data?.list, data?.records, result.list, result.records].find(Array.isArray) || [];
-    showState(searchInput.value.trim() ? '没有找到匹配的患者' : '暂无患者资料，可点击下方按钮新增');
+    showState(searchInput.value.trim() ? '没有找到匹配的患者' : '暂无数据');
     if (!rows.length) return;
     empty.style.display = 'none';
+    if (!searchInput.value.trim()) showWelcome();
     // 列表接口没返回时间字段时，在控制台打出字段名，便于和后端核对
     if (!loggedKeys && rows.length && !recordDate(rows[0])) { loggedKeys = true; console.warn('[患者列表] 未找到新增时间字段，返回字段：', Object.keys(rows[0])); }
     for (const patient of rows) {

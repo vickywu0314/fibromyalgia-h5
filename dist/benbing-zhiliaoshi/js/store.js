@@ -30,7 +30,7 @@
     return 'none';
   }
   function state(kind) { return stateOf(has(kind), items(kind), kind); }
-  /* 写入某一类的记录和“无/有”，提交后回该类列表页。
+  /* 写入某一类的记录和“无/有”，提交后：选“无”回本病治疗史首页，选“有”回该类列表页。
      本模块已保存完成（finish=true）后若改成某类未完成，finish 同步置为 false（基本信息页显示“填写中”）。 */
   function saveKind(kind, list, hasValue, button) {
     var k = KINDS[kind], value = {}, th = all();
@@ -41,7 +41,9 @@
         return other === kind ? stateOf(hasValue, list, kind) === 'done' : state(other) === 'done';
       });
     }
-    return FmsCase.save(PATH, value, { merge: true, back: k.list, button: button });
+    // 选「无」保存后回本病治疗史首页（四类都一样）；选「有」回该类列表页
+    var back = hasValue === '无' ? 'benbing-zhiliaoshi.html' : k.list;
+    return FmsCase.save(PATH, value, { merge: true, back: back, button: button });
   }
   /* 记录摘要文字（列表页 / 开药汇总共用） */
   function summary(kind, item) {

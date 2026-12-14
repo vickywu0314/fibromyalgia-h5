@@ -21,3 +21,14 @@
 .choice-group input.reason-other[hidden]{display:none}
 .herb-list.herb-checks li.herb-group{grid-column:1/-1;margin-top:8px;font-size:14px;font-weight:600;color:#1565a8}
 #recipeChoices label{display:flex}
+
+/* 口服中成药选「其他」：药品库搜索 / 手动输入（同本病治疗史） */
+.drug-search{position:relative}
+.drug-suggest{position:absolute;left:0;right:0;top:calc(100% - 22px);z-index:30;max-height:240px;overflow-y:auto;margin:4px 0 0;padding:4px 0;list-style:none;background:#fff;border:1px solid #d4d7dc;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.drug-suggest[hidden]{display:none}
+.drug-suggest li{min-height:42px;padding:10px 14px;font-size:15px;cursor:pointer}
+.drug-suggest li+li{border-top:1px solid #f0f1f3}
+.drug-suggest li:active,.drug-suggest li.on{background:#f3f8fd;color:#168bdd}
+.drug-suggest li mark{background:none;color:#168bdd}
+.drug-suggest li.manual{color:#168bdd;font-weight:500}
+.drug-hint{margin:6px 0 0;font-size:12px;color:#8a9098}

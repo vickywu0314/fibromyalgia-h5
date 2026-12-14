@@ -533,6 +533,46 @@ const renderDrug = () => {
   const route = field('route'); if (route) route.checked = true;
 };
 nameSel.addEventListener('change', renderDrug);
+/* 口服中成药选「其他」：药物名称输入框接 RA 数据库中成药药品库（接口 /api/fms/patient/xyzcy/dict，见 ../benbing-zhiliaoshi/js/drug-data.js），
+   输入中文按包含匹配、输入拼音首字母交给后端检索；库里没有的点「手动输入」使用输入的名称。接口失败时仍可直接手动输入。 */
+(() => {
+  const suggest = document.getElementById('zcyList'), BD = window.BenbingData;
+  if (!suggest || !custom || !BD) return;
+  let lib = [], pyFor = '', pyHits = null, pyTimer = null;
+  BD.zcyLibrary().then(names => { lib = names; if (document.activeElement === custom) render() }).catch(() => {});
+  const render = () => {
+    const q = custom.value.trim(), py = /^[a-z]+$/i.test(q);
+    let hits;
+    if (py) {
+      const kw = q.toLowerCase();
+      hits = pyFor === kw && pyHits ? pyHits : [];
+      if (pyFor !== kw) {
+        clearTimeout(pyTimer);
+        pyTimer = setTimeout(() => {
+          if (custom.value.trim().toLowerCase() !== kw) return;
+          BD.loadZhongchengyao({ kw }).then(names => { if (custom.value.trim().toLowerCase() !== kw) return; pyFor = kw; pyHits = names; render() }).catch(() => {});
+        }, 250);
+      }
+    } else hits = lib.filter(n => !q || n.includes(q));
+    suggest.innerHTML = '';
+    if (q && !py && !lib.includes(q)) {
+      const li = document.createElement('li'); li.className = 'manual'; li.setAttribute('role', 'option'); li.dataset.value = q; li.textContent = '手动输入：' + q; suggest.append(li);
+    }
+    hits.slice(0, 100).forEach(n => {
+      const li = document.createElement('li'); li.setAttribute('role', 'option'); li.dataset.value = n;
+      const i = q ? n.indexOf(q) : -1;
+      if (i !== -1) { const m = document.createElement('mark'); m.textContent = q; li.append(n.slice(0, i), m, n.slice(i + q.length)) } else li.textContent = n;
+      if (n === q) li.className = 'on';
+      suggest.append(li);
+    });
+    suggest.hidden = !suggest.children.length || document.activeElement !== custom;
+  };
+  custom.addEventListener('focus', render);
+  custom.addEventListener('input', render);
+  suggest.addEventListener('pointerdown', e => e.preventDefault()); // 点选时不让输入框先失焦
+  suggest.addEventListener('click', e => { const li = e.target.closest('li'); if (!li) return; custom.value = li.dataset.value; suggest.hidden = true; custom.blur() });
+  custom.addEventListener('blur', () => setTimeout(() => { suggest.hidden = true; custom.value = custom.value.trim() }, 120));
+})();
 if (usageSel) usageSel.addEventListener('change', () => toggle(details, !!drugOf(nameSel.value) && usageSel.value === '其他'));
 renderDrug();
 if (editItem) {

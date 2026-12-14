@@ -122,6 +122,8 @@
       toggle(customRow, els.name.value === '其他');
     }
     if (els.ongoing) toggle(stopped, els.ongoing.value === '否');
+    // 停用原因选「其他」时显示手动输入框
+    if (els.reasonOther) toggle(document.getElementById('reasonOtherRow'), els.reason.value === '其他');
   }
 
 
@@ -227,7 +229,10 @@
       if (rec.endDate && els.endDate) els.endDate.value = rec.endDate;
     } else if (rec.ongoing === '否') {
       if (rec.endDate) els.endDate.value = rec.endDate;
-      if (rec.reason) els.reason.value = rec.reason;
+      // 「其他」的原因存成「其他：xxx」，回显时拆回下拉 + 输入框
+      var rs = String(rec.reason || ''), om = rs.match(/^其他[：:](.*)$/);
+      if (om && els.reasonOther) { els.reason.value = '其他'; els.reasonOther.value = om[1]; }
+      else if (rs) els.reason.value = rs;
     }
   } else if (S.has(kind) === '无' && !items.length) {
     els.hasEntry.value = '无';
@@ -300,6 +305,12 @@
       data.ongoing = els.ongoing.value;
       data.endDate = data.ongoing === '否' ? els.endDate.value : '';
       data.reason = data.ongoing === '否' ? els.reason.value : '';
+      // 停用原因选「其他」：必须填写，存成「其他：xxx」（不新增字段，列表/病历直接显示）
+      if (data.reason === '其他' && els.reasonOther) {
+        var other = els.reasonOther.value.trim();
+        if (!other) { message.textContent = '请输入其他停用原因'; return; }
+        data.reason = '其他：' + other;
+      }
     }
     if (data.startDate && data.endDate && data.endDate < data.startDate) { message.textContent = '结束日期不能早于开始日期'; return; }
     if (edit >= 0) items[edit] = data;

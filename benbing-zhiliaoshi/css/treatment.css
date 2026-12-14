@@ -15,3 +15,6 @@
 .empty{text-align:center;padding:16px 0}
 
 .drug-suggest li.manual{color:#168bdd;font-weight:500}
+
+/* 停用原因「其他原因」输入框：只有选「其他」时显示（.inline-field 的 display:flex 会盖掉 hidden） */
+.inline-field[hidden]{display:none}

@@ -514,10 +514,11 @@ const catalog = kind === 'zhongchengyao' ? window.PATENT_DRUGS : null;
 const custom = field('customName'), customBox = document.getElementById('customBox');
 // 口服中成药：用法用量「用量同说明书 / 其他」，选「其他」才填剂量和频次
 const usageSel = field('usage'), usageField = document.getElementById('usageField');
-if (isNonDrug) { opts(nameSel, window.NON_DRUG.names, '请选择非药物疗法'); opts(doseSel, window.NON_DRUG.durations, '请选择单次时长'); opts(freqSel, window.NON_DRUG.freqs, '请选择频次'); unitEl.textContent = window.NON_DRUG.unit }
-/* 口服中成药：药物从中成药药品库选（js/zcy-picker.js，接口 xyzcy/dict），选中后按 drug/detail 带出剂量 / 单位 / 频次。
-   原 15 种常用药（catalog.js PATENT_DRUGS）排在选择器最上面「常用」，剂量、频次仍按 catalog 的选项；
-   其他药：单次剂量 0.5~10（含说明书剂量），单位取说明书（没有时为「片/粒」），频次为常用频次，默认选中说明书的剂量和频次。 */
+opts(nameSel, isNonDrug ? window.NON_DRUG.names : catalog.map(d => d.name), isNonDrug ? '请选择非药物疗法' : '请选择药物');
+if (isNonDrug) { opts(doseSel, window.NON_DRUG.durations, '请选择单次时长'); opts(freqSel, window.NON_DRUG.freqs, '请选择频次'); unitEl.textContent = window.NON_DRUG.unit }
+/* 口服中成药：下拉框为固定的常用中成药（catalog.js PATENT_DRUGS），剂量、频次按 catalog；
+   选「其他」时从中成药药品库选（js/zcy-picker.js，接口 xyzcy/dict），药名存 customName，选中后按 drug/detail 带出说明书剂量 / 单位 / 频次。
+   药品库的药：单次剂量 0.5~10（含说明书剂量），单位取说明书（没有时为「片/粒」），频次为常用频次，默认选中说明书的剂量和频次。 */
 const ZCY_DOSES = ['0.5', '1', '1.5', '2', '3', '4', '5', '6', '8', '10'];
 const ZCY_FREQS = ['日1次', '日2次', '日3次', '日4次', '晚1次', '隔日1次', '必要时'];
 const libSpec = {};      // 药名 → 按说明书生成的剂量 / 频次选项
@@ -528,12 +529,15 @@ const libDrug = n => {
   if (libSpec[n]) return libSpec[n];
   return { name: n, doses: ZCY_DOSES, unit: '片/粒', freqs: ZCY_FREQS };
 };
-const drugOf = n => isNonDrug ? null : (catalog.find(d => d.name === n && d.name !== '其他') || (pickBtn ? libDrug(n) : null));
+// 实际药名：选「其他」时为药品库选中 / 手动输入的名称
+const drugName = () => nameSel.value === '其他' ? custom.value : nameSel.value;
+const drugOf = n => isNonDrug || !n ? null : n === '其他' ? libDrug(custom.value) : catalog.find(d => d.name === n);
 const showPicked = () => {
   if (!pickBtn) return;
-  const n = nameSel.value;
-  pickText.textContent = n || '请选择药物';
+  const n = custom.value;
+  pickText.textContent = n || '请从中成药药品库选择';
   pickBtn.classList.toggle('empty', !n);
+  if (drugMeta && !n) { drugMeta.hidden = true; drugMeta.textContent = '' }
 };
 const renderDrug = () => {
   const n = nameSel.value;
@@ -554,9 +558,9 @@ const renderDrug = () => {
 };
 // 查说明书（drug/detail），生成该药的剂量 / 单位 / 频次选项后刷新；常用 15 种按 catalog，不查
 const loadDetail = n => {
-  if (!pickBtn || !n || catalog.some(d => d.name === n) || libSpec[n] || !window.ZcyPicker) return Promise.resolve();
+  if (!pickBtn || !n || libSpec[n] || !window.ZcyPicker) return Promise.resolve();
   return ZcyPicker.detail(n).then(info => {
-    if (nameSel.value !== n) return;
+    if (drugName() !== n) return;
     const dose = info && info.dosis ? String(info.dosis).trim() : '';
     const freq = info && info.drugFreq ? ZcyPicker.freqOf(info.drugFreq) : '';
     const doses = dose && !ZCY_DOSES.includes(dose) ? ZCY_DOSES.concat(dose).sort((a, b) => Number(a) - Number(b) || a.localeCompare(b)) : ZCY_DOSES;
@@ -569,18 +573,17 @@ const loadDetail = n => {
     renderDrug();
   });
 };
-nameSel.addEventListener('change', renderDrug);
+nameSel.addEventListener('change', () => { if (pickBtn) { doseSel.value = ''; freqSel.value = '' } renderDrug(); if (pickBtn && nameSel.value === '其他') loadDetail(custom.value) });
 if (pickBtn) pickBtn.addEventListener('click', () => {
   ZcyPicker.open({
-    current: nameSel.value,
-    common: catalog.filter(d => d.name !== '其他').map(d => d.name),
+    current: custom.value,
     onPick: p => {
-      if (p.name === nameSel.value) return;
-      nameSel.value = p.name; manualName = !!p.manual;
+      if (p.name === custom.value) return;
+      custom.value = p.name; manualName = !!p.manual;
       doseSel.value = ''; freqSel.value = '';
       if (drugMeta) { drugMeta.hidden = true; drugMeta.textContent = '' }
       renderDrug(); loadDetail(p.name);
-      nameSel.dispatchEvent(new Event('change', { bubbles: true }));
+      custom.dispatchEvent(new Event('change', { bubbles: true }));
     }
   });
 });
@@ -588,15 +591,17 @@ if (usageSel) usageSel.addEventListener('change', () => toggle(details, !!drugOf
 renderDrug();
 if (editItem) {
   if (pickBtn) {
-    // 口服中成药：直接回显药名（旧记录选「其他」手填的，name 即填写的名称）
-    nameSel.value = editItem.name || editItem.customName || '';
-    manualName = !!editItem.customName;
+    // 口服中成药：常用药回显到下拉框；不在常用药里的（药品库选的 / 手动输入的）回显为「其他」+ 药名
+    const n = editItem.customName || editItem.name || '';
+    const fixed = n && n !== '其他' && catalog.some(d => d.name === n) && !editItem.customName;
+    nameSel.value = fixed ? n : (n ? '其他' : '');
+    if (!fixed) custom.value = n;
     renderDrug();
     if (usageSel) { usageSel.value = editItem.instructions === '用量同说明书' ? '用量同说明书' : (editItem.dose || editItem.frequency ? '其他' : ''); renderDrug() }
     doseSel.value = editItem.dose || doseSel.value; freqSel.value = editItem.frequency || freqSel.value;
     // 说明书选项加载后，保留记录里的剂量 / 频次
     const keep = { dose: editItem.dose, freq: editItem.frequency };
-    loadDetail(nameSel.value).then(() => { if (keep.dose) doseSel.value = keep.dose; if (keep.freq) freqSel.value = keep.freq });
+    (fixed ? Promise.resolve() : loadDetail(n)).then(() => { if (keep.dose) doseSel.value = keep.dose; if (keep.freq) freqSel.value = keep.freq });
   } else {
     const names = [...nameSel.options].map(o => o.value);
     if (isNonDrug && (editItem.customName || (editItem.name && !names.includes(editItem.name)))) { nameSel.value = '其他'; renderDrug(); custom.value = editItem.customName || editItem.name }
@@ -608,7 +613,7 @@ if (editItem) {
 const base = editItem && editItem.name ? editItem : {};
 form.addEventListener('submit', e => {
   e.preventDefault(); error.textContent = '';
-  const n = nameSel.value;
+  let n = nameSel.value;
   if (!n) { error.textContent = isNonDrug ? '请选择非药物名称' : '请选择药物'; return }
   if (isNonDrug) {
     const customName = n === '其他' ? custom.value.trim() : '';
@@ -619,8 +624,9 @@ form.addEventListener('submit', e => {
     return;
   }
   const d = drugOf(n);
-  /* customName：药品库里没有、手动输入的药名（同 name）；从药品库选的为空串 */
-  const customName = manualName ? n : '';
+  /* 选「其他」：name、customName 都存药品库选中 / 手动输入的药名；常用药 customName 为空串 */
+  if (n === '其他') { if (!custom.value) { error.textContent = '请从中成药药品库选择药物'; return } n = custom.value }
+  const customName = nameSel.value === '其他' ? n : '';
   if (usageSel && !usageSel.value) { error.textContent = '请选择用法用量'; return }
   if (usageSel && usageSel.value === '用量同说明书') {
     save({

@@ -32,3 +32,24 @@
 .drug-suggest li mark{background:none;color:#168bdd}
 .drug-suggest li.manual{color:#168bdd;font-weight:500}
 .drug-hint{margin:6px 0 0;font-size:12px;color:#8a9098}
+
+/* 口服中成药：药品库选择器（全屏：搜索框 + 按首字母分组列表 + 右侧 A-Z 索引） */
+.zcy-trigger{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;background:#fff;cursor:pointer;color:#222}
+.zcy-trigger::after{content:'';width:8px;height:8px;margin-left:10px;border-right:1.5px solid #8a9098;border-bottom:1.5px solid #8a9098;transform:rotate(-45deg);flex:none}
+.zcy-trigger.empty{color:#9aa1aa}
+html.zcy-lock,html.zcy-lock body{overflow:hidden}
+.zcy-picker{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;background:#fff}
+.zcy-picker[hidden]{display:none}
+.zcy-head{display:flex;align-items:center;gap:10px;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));border-bottom:1px solid #eceef1}
+.zcy-search{flex:1;display:flex;align-items:center;height:38px;padding:0 12px;border:1px solid #d4d7dc;border-radius:19px;background:#f7f8fa}
+.zcy-search input{flex:1;min-width:0;border:0;background:none;font-size:15px;outline:none}
+.zcy-cancel{border:0;background:none;color:#168bdd;font-size:15px;padding:6px 2px}
+.zcy-body{position:relative;flex:1;min-height:0;display:flex}
+.zcy-list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 30px calc(16px + env(safe-area-inset-bottom)) 16px}
+.zcy-group{position:sticky;top:0;z-index:1;padding:6px 0;background:#f3f5f8;margin:0 -30px 0 -16px;padding-left:16px;font-size:13px;color:#69727d}
+.zcy-item{display:block;width:100%;min-height:46px;padding:12px 0;border:0;border-bottom:1px solid #f0f1f3;background:none;text-align:left;font-size:15px;color:#222}
+.zcy-item.on{color:#168bdd;font-weight:500}
+.zcy-item.manual{color:#168bdd;font-weight:500}
+.zcy-tip{padding:24px 0;text-align:center;color:#8a9098;font-size:14px}
+.zcy-index{position:absolute;right:2px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center}
+.zcy-index button{border:0;background:none;padding:1px 6px;font-size:11px;line-height:1.35;color:#168bdd}

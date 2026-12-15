@@ -43,10 +43,49 @@
       const amount = document.getElementById(cb.dataset.amount);
       U.toggle(amount && amount.closest(".drink-amount"), cb.checked && !cb.disabled);
     });
+    // 月经情况：男性不填（整块隐藏并清空）；「育龄期」才显示经期 / 经色 / 经量 / 痛经
+    U.toggle(menstrualField, !isMale());
+    U.toggle(document.getElementById("menstrualDetail"), !isMale() && checked("menstrualStage") === "育龄期");
+    syncMenstrualParents();
+  }
+  // 月经情况（2026-12-15 从病史病情页移来）：数据仍存 bsbq 的同名字段
+  const menstrualField = document.getElementById("menstrualField");
+  const MENSTRUAL_FIELDS = ["menstrualStage", "periodTiming", "periodColor", "periodAmount", "dysmenorrhea"];
+  // 性别：本页选的性别；没选时按 18 位身份证第 17 位推出（奇男偶女）
+  function isMale(){
+    const g = checked("gender");
+    if (g) return g === "男";
+    const id = idCard.value.trim();
+    return /^\d{17}[\dXx]$/.test(id) && Number(id.charAt(16)) % 2 === 1;
+  }
+  // 经期 / 经色等的标题勾选框只是分组开关：选了组内选项自动勾上；取消标题则清空组内选项
+  function syncMenstrualParents(){
+    form.querySelectorAll("[data-mgroup]").forEach(g => {
+      const parent = g.querySelector("[data-mparent]");
+      if (g.querySelector('input[type="radio"]:checked')) parent.checked = true;
+      parent.disabled = !!g.closest("[hidden]");
+    });
+  }
+  function menstrualValue(){
+    const v = {};
+    MENSTRUAL_FIELDS.forEach(k => { v[k] = checked(k); });
+    if (v.menstrualStage !== "育龄期") MENSTRUAL_FIELDS.slice(1).forEach(k => { v[k] = ""; });
+    return v;
+  }
+  // 写入草稿的 bsbq（只合并这 5 个字段）；与草稿一致时不写，避免无改动时把病史病情标成待提交
+  function storeMenstrual(){
+    const cur = FmsCase.get("bsbq") || {}, v = menstrualValue();
+    if (MENSTRUAL_FIELDS.every(k => (cur[k] || "") === v[k])) return;
+    FmsCase.set("bsbq", v, true);
   }
   form.addEventListener("change", e => {
-    if (["smoking", "drinking", "drinkType", "diagnosed", "nationType"].indexOf(e.target.name) !== -1) update();
+    if (e.target.dataset && e.target.dataset.mparent !== undefined) {
+      const g = e.target.closest("[data-mgroup]");
+      if (!e.target.checked) g.querySelectorAll('input[type="radio"]').forEach(r => { r.checked = false; });
+    }
+    if (["smoking", "drinking", "drinkType", "diagnosed", "nationType", "gender", "menstrualStage", "periodTiming", "periodColor", "periodAmount", "dysmenorrhea"].indexOf(e.target.name) !== -1) update();
   });
+  idCard.addEventListener("change", update);
 
   function validId(value){
     return /^\d{15}$/.test(value) || /^\d{17}[\dXx]$/.test(value);
@@ -104,7 +143,7 @@
     btn.addEventListener("click", async () => {
       // 进入子模块前先把已手写但未上传的签名传上去，草稿里只存图片 URL
       try { await uploadSignature(); } catch (e) { FmsCase.toast(e.message || "签名上传失败"); return; }
-      FmsCase.set("jbxx", collect(), true); NativeBridge.openPage(btn.dataset.page);
+      FmsCase.set("jbxx", collect(), true); storeMenstrual(); NativeBridge.openPage(btn.dataset.page);
     });
   });
   renderEntries();
@@ -125,6 +164,9 @@
   }
   const jbxx = FmsCase.get("jbxx") || {};
   const initial = toFormData(jbxx);
+  // 月经情况从草稿 bsbq 回显
+  const bsbq0 = FmsCase.get("bsbq") || {};
+  MENSTRUAL_FIELDS.forEach(k => { initial[k] = bsbq0[k] || ""; });
   U.fill(form, initial);
   if (!visitDate.value) visitDate.value = jbxx.visitDate || (FmsCase.load().visitDate || "");
   update();
@@ -200,7 +242,7 @@
     syncConsent();
   });
   // 去阅读页前先把本页已填内容写入草稿，返回时不丢
-  document.getElementById("consentDoc").addEventListener("click", () => { try { FmsCase.set("jbxx", collect(), true); } catch (e) {} });
+  document.getElementById("consentDoc").addEventListener("click", () => { try { FmsCase.set("jbxx", collect(), true); storeMenstrual(); } catch (e) {} });
   sigCanvas.addEventListener("pointerdown", e => {
     if (readonly() || signature) return;
     if (!consentAgree.checked) { e.preventDefault(); FmsCase.toast("请先阅读知情同意书，并勾选「我已阅读并同意」"); return; }
@@ -323,6 +365,8 @@
       finally { btn.disabled = false; }
     }
     const value = Object.assign(collect(), {finish: true});
+    // 月经情况写入 bsbq（同一次保存里一并提交）
+    storeMenstrual();
     // merge：保留 jbxx 下各子模块（csi/tpc/fs/work/bodyComposition/tipi/sffq/treatmentHistory/diseaseHistory/concomitantMedication）
     FmsCase.save("jbxx", value, {merge: true, back: "../patient-detail.html", button: form.querySelector('button[type="submit"]')});
   });

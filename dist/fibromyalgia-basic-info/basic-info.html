@@ -152,6 +152,35 @@
           </div>
         </fieldset>
 
+        <!-- 2026-12-15 月经情况从病史病情页移到这里（饮酒史后面）；数据仍存 bsbq.menstrualStage / periodTiming / periodColor / periodAmount / dysmenorrhea（后端字段不变）。
+             男性患者隐藏不填；经期等 4 项只在「育龄期」时填写 -->
+        <fieldset class="field" id="menstrualField">
+          <legend>月经情况</legend>
+          <div class="choices">
+            <label><input type="radio" name="menstrualStage" value="绝经期"> 绝经期</label>
+            <label><input type="radio" name="menstrualStage" value="围绝经期"> 围绝经期</label>
+            <label><input type="radio" name="menstrualStage" value="育龄期"> 育龄期</label>
+          </div>
+          <div id="menstrualDetail" class="menstrual-detail" hidden>
+            <div class="menstrual-item" data-mgroup>
+              <label class="menstrual-parent"><input type="checkbox" data-mparent> 经期</label>
+              <div class="choices menstrual-sub"><label><input type="radio" name="periodTiming" value="月经先期"> 月经先期</label><label><input type="radio" name="periodTiming" value="月经后期"> 月经后期</label><label><input type="radio" name="periodTiming" value="月经先后不定期"> 月经先后不定期</label><label><input type="radio" name="periodTiming" value="经期延长"> 经期延长</label><label><input type="radio" name="periodTiming" value="正常"> 正常</label></div>
+            </div>
+            <div class="menstrual-item" data-mgroup>
+              <label class="menstrual-parent"><input type="checkbox" data-mparent> 经色</label>
+              <div class="choices menstrual-sub"><label><input type="radio" name="periodColor" value="淡红"> 淡红</label><label><input type="radio" name="periodColor" value="深红"> 深红</label><label><input type="radio" name="periodColor" value="紫暗"> 紫暗</label><label><input type="radio" name="periodColor" value="正常"> 正常</label></div>
+            </div>
+            <div class="menstrual-item" data-mgroup>
+              <label class="menstrual-parent"><input type="checkbox" data-mparent> 经量</label>
+              <div class="choices menstrual-sub"><label><input type="radio" name="periodAmount" value="月经过多"> 月经过多</label><label><input type="radio" name="periodAmount" value="月经过少"> 月经过少</label><label><input type="radio" name="periodAmount" value="正常"> 正常</label></div>
+            </div>
+            <div class="menstrual-item" data-mgroup>
+              <label class="menstrual-parent"><input type="checkbox" data-mparent> 痛经</label>
+              <div class="choices menstrual-sub"><label><input type="radio" name="dysmenorrhea" value="有"> 有</label><label><input type="radio" name="dysmenorrhea" value="无"> 无</label></div>
+            </div>
+          </div>
+        </fieldset>
+
         <!-- jbxx.painOnsetDate / diagnosed；按需求去掉了确诊时间、确诊医疗机构级别（diagnosisDate / hospitalLevel 提交空串） -->
         <div class="field">
           <label for="painOnsetDate">周身疼痛发病时间</label>
@@ -179,11 +208,12 @@
         <!-- CSI、TPC、FS 入口已移到病情评估前 3 位（数据存 bqpg 下）；间接成本评估（工作生产力及活动受损问卷）按需求去掉入口，页面与代码保留（work.html） -->
         <h3 class="submodule-group">一般情况</h3>
         <div class="submodule-list">
-          <button type="button" class="submodule-row menu-row" data-page="body" data-key="bodyComposition" data-optional="1">
-            <span class="submodule-copy"><strong>人体成分分析<em class="optional-tag">选填</em></strong><small class="status pending">未填写</small></span><span class="chevron">›</span>
-          </button>
+          <!-- 顺序：人格评估 → 人体成分分析（选填）→ 膳食摄入评估（选填），两个选填放在一起 -->
           <button type="button" class="submodule-row menu-row" data-page="tipi" data-key="tipi">
             <span class="submodule-copy"><strong>人格评估：中国版10项目大五人格量表（TIPI-C）</strong><small class="status pending">未填写</small></span><span class="chevron">›</span>
+          </button>
+          <button type="button" class="submodule-row menu-row" data-page="body" data-key="bodyComposition" data-optional="1">
+            <span class="submodule-copy"><strong>人体成分分析<em class="optional-tag">选填</em></strong><small class="status pending">未填写</small></span><span class="chevron">›</span>
           </button>
           <button type="button" class="submodule-row menu-row" data-page="sffq" data-key="sffq" data-optional="1">
             <span class="submodule-copy"><strong>膳食摄入评估：半定量膳食频率问卷（SFFQ）<em class="optional-tag">选填</em></strong><small class="status pending">未填写</small></span><span class="chevron">›</span>

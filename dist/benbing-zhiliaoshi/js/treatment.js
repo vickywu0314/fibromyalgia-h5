@@ -13,4 +13,7 @@
  }
  render();
  window.addEventListener('pageshow',function(e){if(e.persisted)render();});
+ // 保存并返回：把本类当前内容（已添加的记录随添加时已暂存）提交一次，然后回本病治疗史主页面
+ var saveBack=document.getElementById('saveBack');
+ if(saveBack)saveBack.addEventListener('click',function(){FmsCase.save(S.PATH,{},{merge:true,back:'benbing-zhiliaoshi.html',button:saveBack});});
 })();

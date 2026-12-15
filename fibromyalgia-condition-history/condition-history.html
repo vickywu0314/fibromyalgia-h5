@@ -13,7 +13,7 @@
   <section class="progress-block"><div class="progress"><span id="progressBar" style="width:0%"></span></div><p id="progressText">已完成0%</p></section>
   <form id="conditionForm">
 
-    <!-- 顺序与选项按产品原型：全身症状 → 二便 → 舌象 → 月经情况。
+    <!-- 顺序与选项按产品原型：全身症状 → 二便 → 舌象 → 月经情况（月经情况已移到基本信息页）。
          周身疼痛发病时间、是否曾确诊已移到基本信息页；发病诱因、加重诱因、肌肉疼痛性质原型中没有，已去掉。 -->
     <!-- 2026-11-28 按需求「全身症状」移到证候判断页（主证/兼证后面跟随相应症状），此处注释保留。
     <section class="section">
@@ -90,7 +90,7 @@
     </section>
 
     <section class="section">
-      <h2>2.舌象<small class="optional-tag">（每项可多选）</small></h2>
+      <h2>2.舌象<small class="optional-tag">（选填，每项可多选）</small></h2>
       <h3>舌质</h3>
       <h4>舌色</h4>
       <div class="radios">
@@ -135,7 +135,8 @@
       </div>
     </section>
 
-    <section class="section" id="menstrualSection">
+    <!-- 2026-12-15 按需求「月经情况」移到基本信息页（饮酒史后面），数据仍存 bsbq.menstrualStage 等字段；此处注释保留。
+<section class="section" id="menstrualSection">
       <h2>3.月经情况</h2>
       <div class="radios">
         <label><input type="radio" name="menstrualStage" value="绝经期">绝经期</label>
@@ -179,6 +180,7 @@
         </div>
       </div>
     </section>
+-->
 
     <div class="bottom"><button type="submit" id="saveBtn">保存并返回</button></div>
   </form>

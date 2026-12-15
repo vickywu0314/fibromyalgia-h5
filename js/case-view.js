@@ -49,6 +49,8 @@ const drugLine = r => [r.name, [r.dose, r.unit].filter(has).join(''), r.frequenc
 function renderCase(c, target) {
   TARGET = target;
   const isBaseline = c.visitType !== '随诊';
+  // 月经情况（数据存 bsbq；2026-12-15 填写入口移到基本信息页）
+  const menstrualText = q => q.periodTiming || q.periodColor || q.periodAmount || q.dysmenorrhea ? [q.menstrualStage, q.periodTiming && '经期 ' + q.periodTiming, q.periodColor && '经色 ' + q.periodColor, q.periodAmount && '经量 ' + q.periodAmount, q.dysmenorrhea && '痛经 ' + q.dysmenorrhea].filter(has).join('，') : q.menstrualStage;
   // ---------- 基本信息（基线访问） ----------
   const j = c.jbxx || {};
   if (isBaseline) {
@@ -61,6 +63,7 @@ function renderCase(c, target) {
       ['饮酒史', j.drinking === '经常有' ? ['经常有', withUnit(j.drinkingYears, '年'), ...(has(j.baijiuAmount) || has(j.beerAmount) || has(j.wineAmount)
         ? [['白酒', j.baijiuAmount], ['啤酒', j.beerAmount], ['红酒', j.wineAmount]].filter(([t]) => (j.drinkTypes || []).includes(t)).map(([t, v]) => has(v) ? t + ' ' + v + 'ml/天' : t)
         : [join(j.drinkTypes || j.drinkType), withUnit(j.drinkAmount, 'ml/天')])].filter(has).join('，') : j.drinking],
+      ['月经情况', menstrualText(c.bsbq || {})],
       ['周身疼痛发病时间', j.painOnsetDate], ['是否曾确诊', j.diagnosed],
       ['电子签字', j.signature ? '已签字' : '']
     ]);
@@ -93,7 +96,8 @@ function renderCase(c, target) {
     const n = rows(s, [
       ['发病诱因', q.onsetTriggers], ['加重诱因', q.aggravatingTriggers], ['肌肉疼痛性质', q.painNature],
       ['大便', q.stool], ['小便', q.urine], ['舌色', q.tongueColor], ['舌形', q.tongueShape], ['苔色', q.coatColor], ['苔质', q.coatShape],
-      ['月经情况', q.periodTiming || q.periodColor || q.periodAmount || q.dysmenorrhea ? [q.menstrualStage, q.periodTiming && '经期 ' + q.periodTiming, q.periodColor && '经色 ' + q.periodColor, q.periodAmount && '经量 ' + q.periodAmount, q.dysmenorrhea && '痛经 ' + q.dysmenorrhea].filter(has).join('，') : q.menstrualStage]
+      // 月经情况已移到基本信息页：基线病历在「基本信息」里显示；随诊（旧数据）仍在这里显示
+      ...(isBaseline ? [] : [['月经情况', menstrualText(q)]])
     ]);
     if (!n) empty(s);
   }

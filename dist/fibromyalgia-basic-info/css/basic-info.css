@@ -140,3 +140,10 @@
 .consent-check{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:15px}
 .consent-check input{width:18px;height:18px;margin:0;accent-color:#168bdd}
 .signature-pad.locked{background:#f3f4f6}
+
+/* 月经情况（从病史病情移来）：育龄期时显示经期 / 经色 / 经量 / 痛经，标题勾选框只是分组开关 */
+.menstrual-detail{margin-top:14px;padding:14px 16px;background:#f7f8fa;border-radius:8px;display:grid;gap:14px}
+.menstrual-detail[hidden],#menstrualField[hidden]{display:none}
+.menstrual-parent{display:flex;align-items:center;gap:8px;font-weight:500}
+.menstrual-parent input{width:18px;height:18px;margin:0;accent-color:#168bdd}
+.menstrual-sub{margin:10px 0 0 26px;gap:10px}

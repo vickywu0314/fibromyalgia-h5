@@ -13,8 +13,8 @@
   var BQPG_EXTRA = ['csi', 'tpc', 'fs'];
   // 病情评估全部 12 项（3 项 + 9 个量表）都完成时 bqpg.finish = true
   var BQPG_ALL = BQPG_EXTRA.concat(BQPG_SCALES);
-  // 选填项：压痛点 TPC、生活质量 SF-12、神经病理性疼痛评估 painDETECT、PROMIS-29+2，不计入病情评估是否完成
-  var BQPG_OPTIONAL = ['tpc', 'sf12', 'painDetect', 'promis29'];
+  // 选填项：压痛点 TPC、疼痛灾难化 PCS、神经病理性疼痛评估 painDETECT、PROMIS-29+2，不计入病情评估是否完成（SF-12 改回必填）
+  var BQPG_OPTIONAL = ['tpc', 'pcs', 'painDetect', 'promis29'];
   var BQPG_REQUIRED = BQPG_ALL.filter(function (k) { return BQPG_OPTIONAL.indexOf(k) === -1; });
   function bqpgDone(b) { return BQPG_REQUIRED.every(function (k) { return !!(b && b[k] && b[k].finish); }); }
 

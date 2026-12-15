@@ -1,7 +1,7 @@
 (function(){
  const form=document.getElementById('conditionForm');
  const reveals=[...form.querySelectorAll('.reveal[data-when]')];
- const menstrualSection=document.getElementById('menstrualSection');
+ const menstrualSection=document.getElementById('menstrualSection'); // 2026-12-15 月经情况已移到基本信息页，本页不再有该区块（为 null）
  // 按产品原型：全身症状、二便、舌象、月经情况，全部写 bsbq。
  // 「周身疼痛发病时间 / 是否确诊」已移到基本信息页（jbxx），本页不再读写。
  // 原型去掉了发病诱因、加重诱因、肌肉疼痛性质：本页不再填写，草稿 / 旧数据里已有的值原样保留，不清空。
@@ -13,9 +13,10 @@
  // 多选但后端字段为字符串：多项用「、」连接提交，回显时拆开
 // 舌象 4 项（舌色/舌形/苔色/苔质）也改为多选，同样用「、」连接
 const JOINED_FIELDS=['urine','tongueColor','tongueShape','coatColor','coatShape'];
-const TEXT_FIELDS=['stool'].concat(MENSTRUAL_FIELDS);
-// 选填：二便（大便、小便）不计入进度
-const OPTIONAL=['stool','urine'];
+// 月经情况已移到基本信息页（仍写 bsbq 的同名字段），本页不再读写，避免覆盖基本信息页填的值
+const TEXT_FIELDS=['stool'];
+// 选填：二便（大便、小便）、舌象（舌色/舌形/苔色/苔质）不计入进度
+const OPTIONAL=['stool','urine','tongueColor','tongueShape','coatColor','coatShape'];
 
  // 性别：取病例草稿 jbxx.gender（男/女）；没有时按 18 位身份证第 17 位推出（奇男偶女）；都没有视为未知
  function patientGender(){
@@ -60,9 +61,9 @@ const OPTIONAL=['stool','urine'];
    });
  }
  function refresh(){
-   if(isMale)setArea(menstrualSection,false);
+   if(isMale&&menstrualSection)setArea(menstrualSection,false);
    reveals.forEach(box=>{
-     if(isMale&&menstrualSection.contains(box)){box.hidden=true;return;}
+     if(isMale&&menstrualSection&&menstrualSection.contains(box)){box.hidden=true;return;}
      setArea(box,isChosen(box.dataset.when));
    });
    if(progress)progress.refresh();
@@ -94,8 +95,6 @@ const OPTIONAL=['stool','urine'];
    TEXT_FIELDS.forEach(k=>{bsbq[k]=d[k]||'';});
    ARRAY_FIELDS.forEach(k=>{bsbq[k]=Array.isArray(d[k])?d[k]:(d[k]?[d[k]]:[]);});
    JOINED_FIELDS.forEach(k=>{bsbq[k]=(Array.isArray(d[k])?d[k]:(d[k]?[d[k]]:[])).join('、');});
-   if(bsbq.menstrualStage!=='育龄期')MENSTRUAL_SUB.forEach(k=>{bsbq[k]='';});
-   if(isMale)MENSTRUAL_FIELDS.forEach(k=>{bsbq[k]='';});
    return bsbq;
  }
 
@@ -124,7 +123,6 @@ const OPTIONAL=['stool','urine'];
  // 回显：先恢复分期等父选项（显示条件区域），再恢复其中的子选项，最后同步分组勾选框。
  function fill(){
    const bsbq=FmsCase.get('bsbq')||{};
-   setValue('menstrualStage',bsbq.menstrualStage);
    refresh();
    TEXT_FIELDS.concat(ARRAY_FIELDS,JOINED_FIELDS).forEach(k=>setValue(k,bsbq[k]));
    syncParents();
